@@ -1,0 +1,6 @@
+{
+  "name": "SwiftLink",
+  "description": "Ultra-premium SaaS platform for professional URL shortening, custom branding, and real-time enterprise-grade link analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
