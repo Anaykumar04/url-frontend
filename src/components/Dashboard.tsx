@@ -62,6 +62,13 @@ interface DashboardProps {
 
 type SidebarTab = "dashboard" | "links" | "analytics" | "qr" | "api" | "billing" | "settings";
 
+const getQrUrl = (linkId: string, customDomain?: string) => {
+  if (customDomain) return `https://${customDomain}/s/${linkId}`;
+  const isLocal = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
+  const baseOrigin = isLocal ? "https://url-frontend-two.vercel.app" : window.location.origin;
+  return `${baseOrigin}/s/${linkId}`;
+};
+
 export default function Dashboard({
   user,
   links,
@@ -838,17 +845,31 @@ export default function Dashboard({
                   <div className="h-36 w-36 bg-white p-2 rounded-2xl flex items-center justify-center shadow-2xl">
                     <QRCode 
                       value={links && links.length > 0 
-                        ? (links[0].customDomain ? `https://${links[0].customDomain}/s/${links[0].id}` : `${window.location.origin.replace(/localhost|127\.0\.0\.1/, '192.168.0.47')}/s/${links[0].id}`)
-                        : window.location.origin.replace(/localhost|127\.0\.0\.1/, '192.168.0.47')
+                        ? getQrUrl(links[0].id, links[0].customDomain)
+                        : "https://url-frontend-two.vercel.app"
                       } 
                       style={{ height: "auto", maxWidth: "100%", width: "100%" }} 
                     />
                   </div>
                   <div className="flex gap-2.5 mt-8 w-full max-w-xs">
-                    <button className="flex-1 bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl py-3 font-semibold text-xs flex items-center justify-center gap-1 transition-all cursor-pointer">
+                    <button 
+                      onClick={() => {
+                        if (links && links.length > 0) {
+                          window.open(`/api/v1/qr/${links[0].id}/qr`, "_blank");
+                        }
+                      }}
+                      className="flex-1 bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl py-3 font-semibold text-xs flex items-center justify-center gap-1 transition-all cursor-pointer"
+                    >
                       <Download className="h-3.5 w-3.5" /> SVG Vector
                     </button>
-                    <button className="flex-1 bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl py-3 font-semibold text-xs flex items-center justify-center gap-1 transition-all cursor-pointer">
+                    <button 
+                      onClick={() => {
+                        if (links && links.length > 0) {
+                          window.open(`/api/v1/qr/${links[0].id}/qr`, "_blank");
+                        }
+                      }}
+                      className="flex-1 bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl py-3 font-semibold text-xs flex items-center justify-center gap-1 transition-all cursor-pointer"
+                    >
                       <Download className="h-3.5 w-3.5" /> PNG 1K Image
                     </button>
                   </div>
@@ -1158,12 +1179,17 @@ export default function Dashboard({
 
                   <div className="h-40 w-40 bg-white p-3 rounded-2xl mx-auto flex items-center justify-center shadow-lg border border-slate-100">
                     <QRCode 
-                      value={successLink.customDomain 
-                        ? `https://${successLink.customDomain}/s/${successLink.id}`
-                        : `${window.location.origin.replace(/localhost|127\.0\.0\.1/, '192.168.0.47')}/s/${successLink.id}`
-                      } 
+                      value={getQrUrl(successLink.id, successLink.customDomain)} 
                       style={{ height: "auto", maxWidth: "100%", width: "100%" }} 
                     />
+                  </div>
+                  <div className="flex justify-center pt-1">
+                    <button
+                      onClick={() => window.open(`/api/v1/qr/${successLink.id}/qr`, "_blank")}
+                      className="bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg px-3 py-1.5 font-semibold text-xs flex items-center gap-1 transition-all cursor-pointer"
+                    >
+                      <Download className="h-3 w-3" /> Download High-Res PNG
+                    </button>
                   </div>
 
                   <div className="space-y-1">
@@ -1219,10 +1245,7 @@ export default function Dashboard({
               {/* QR Block */}
               <div className="h-44 w-44 bg-white p-3.5 rounded-2xl mx-auto flex items-center justify-center shadow-xl">
                 <QRCode 
-                  value={selectedQrLink.customDomain 
-                    ? `https://${selectedQrLink.customDomain}/s/${selectedQrLink.id}`
-                    : `${window.location.origin.replace(/localhost|127\.0\.0\.1/, '192.168.0.47')}/s/${selectedQrLink.id}`
-                  } 
+                  value={getQrUrl(selectedQrLink.id, selectedQrLink.customDomain)} 
                   style={{ height: "auto", maxWidth: "100%", width: "100%" }} 
                 />
               </div>
@@ -1232,6 +1255,14 @@ export default function Dashboard({
                 <span className="text-[10px] text-slate-500 uppercase font-bold block">Mapped Shortcode</span>
                 <span className="text-sm font-black text-slate-900 font-mono">{selectedQrLink.shortUrl}</span>
                 <span className="text-[10px] text-slate-500 block line-clamp-1 truncate max-w-xs">{selectedQrLink.title}</span>
+              </div>
+              <div className="pt-2">
+                <button
+                  onClick={() => window.open(`/api/v1/qr/${selectedQrLink.id}/qr`, "_blank")}
+                  className="w-full bg-slate-900 hover:bg-slate-800 text-white rounded-xl py-2.5 font-semibold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-md"
+                >
+                  <Download className="h-3.5 w-3.5" /> Download High-Res PNG
+                </button>
               </div>
             </motion.div>
           </div>
