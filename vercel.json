@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://url-backend-3-qr3z.onrender.com/api/:path*"
+    },
+    {
+      "source": "/s/:path*",
+      "destination": "https://url-backend-3-qr3z.onrender.com/s/:path*"
+    }
+  ]
+}
