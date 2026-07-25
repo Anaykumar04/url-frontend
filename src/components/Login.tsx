@@ -31,6 +31,9 @@ export default function Login({ onLogin }: LoginProps) {
         try {
           registerData = await registerResponse.json();
         } catch (e) {
+          if (registerResponse.status >= 500 || !registerResponse.ok) {
+            throw new Error("The cloud backend server is currently waking up from sleep mode (cold start). Please wait 30–60 seconds and click Submit again!");
+          }
           throw new Error("Backend server is not responding correctly. Please check if the server is running.");
         }
 
@@ -58,6 +61,9 @@ export default function Login({ onLogin }: LoginProps) {
       try {
         loginData = await loginResponse.json();
       } catch (e) {
+        if (loginResponse.status >= 500 || !loginResponse.ok) {
+          throw new Error("The cloud backend server is currently waking up from sleep mode (cold start). Please wait 30–60 seconds and click Submit again!");
+        }
         throw new Error("Backend server is not responding correctly. Please check if the server is running.");
       }
 
