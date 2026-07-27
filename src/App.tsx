@@ -56,6 +56,8 @@ export default function App() {
         // Token expired or invalid
         setToken(null);
         setUser(null);
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
       }
     } catch (error) {
       console.error("Error updating workspace data:", error);
@@ -110,6 +112,13 @@ export default function App() {
     });
 
     if (!response.ok) {
+      if (response.status === 401) {
+        setToken(null);
+        setUser(null);
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+        throw new Error("Your session expired or backend restarted. Please sign in again.");
+      }
       let errData;
       try {
         errData = await response.json();
@@ -151,6 +160,13 @@ export default function App() {
         headers: { Authorization: `Bearer ${token}` }
       });
 
+      if (response.status === 401) {
+        setToken(null);
+        setUser(null);
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+        throw new Error("Your session expired or backend restarted. Please sign in again.");
+      }
       if (!response.ok) {
         throw new Error("Failed to delete link on server.");
       }

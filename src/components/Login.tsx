@@ -71,7 +71,11 @@ export default function Login({ onLogin }: LoginProps) {
         if (loginData && Array.isArray(loginData.detail)) {
           throw new Error(loginData.detail[0].msg);
         }
-        throw new Error((loginData && loginData.detail) || "Authentication failed");
+        const detailMsg = (loginData && loginData.detail) || "Authentication failed";
+        if (detailMsg === "Could not validate credentials" || detailMsg === "Incorrect email or password") {
+          throw new Error("Incorrect email or password (or session expired). Note: On Render free tier cloud hosting, SQLite databases reset when the server restarts or sleeps from inactivity. If your account was reset, please click 'Sign up' below to re-register!");
+        }
+        throw new Error(detailMsg);
       }
 
       onLogin(loginData.access_token, { email, role: "user" });
